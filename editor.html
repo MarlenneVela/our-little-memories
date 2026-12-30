@@ -1,0 +1,154 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Our Little Memories</title><style>*{box-sizing:border-box}body{margin:0;background:#f8f1e7;color:#35262e;font-family:system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ac773f;outline-offset:3px}[hidden]{display:none!important}
+header{position:relative;overflow:hidden;min-height:310px;display:grid;align-items:center;color:#fff4e6;background:linear-gradient(155deg,#30232f,#76505b 58%,#c78269)}header svg{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}.cover{position:relative;width:min(1050px,100%);margin:auto;padding:60px 7% 72px}.eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:650}h1,h2,h3{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(3rem,8vw,6rem);letter-spacing:-.055em;line-height:1;margin:16px 0}h2{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:8px 0 18px}.sub{font:italic 1.35rem Georgia,serif}main{max-width:1050px;margin:auto;padding:30px 7% 48px}.panel,.letter{background:#fffaf3;border:1px solid #ddcebf;border-radius:18px;padding:clamp(18px,4vw,32px);margin-bottom:22px}.muted{color:#715d65;font-size:.9rem;line-height:1.5}.gold{color:#91612d}label{display:block;font-size:.9rem;font-weight:600;margin:14px 0 5px}input:not([type=file]),textarea{width:100%;padding:12px;border:1px solid #cdbbad;border-radius:9px;background:white;color:#35262e}textarea{min-height:130px;resize:vertical}.btn{border:1px solid #ccb7a5;border-radius:24px;padding:11px 18px;background:#fffaf3;color:#35262e;margin-top:12px}.primary{background:#35262e;color:white;border-color:#35262e}.btn:disabled{opacity:.5;cursor:wait}.status{min-height:1.4em;color:#795043;white-space:pre-wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:18px}.card{border:1px solid #ddcebf;border-radius:15px;overflow:hidden;background:#fffaf3}.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.card h3,.card p{margin:12px 16px;overflow-wrap:anywhere}.card p,.letter{white-space:pre-wrap}.item{margin:14px 0;padding:14px;border:1px solid #ddcebf;border-radius:12px}.item img{width:96px;height:72px;object-fit:cover;border-radius:7px}.actions{display:flex;gap:8px;flex-wrap:wrap}details{margin-top:18px}summary{cursor:pointer}.card button{display:block;border:0;background:none;padding:0;width:100%}dialog{width:min(850px,94vw);border:1px solid #ddcebf;border-radius:15px;background:#fffaf3;color:#35262e}dialog img{display:block;max-width:100%;max-height:70vh;margin:auto}footer{color:#715d65;font-size:.85rem;margin-top:30px}
+</style></head>
+<body><header>
+<svg viewBox="0 0 1200 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="948" cy="145" r="42" fill="#f7c49a"/>
+<path d="M0 240l130-34 105 29 110-44 110 34 100-37 130 46 95-34 100 35 125-42 105 33 90-27v151H0z" fill="#a27071"/>
+<path d="M0 260l120-22 115 32 125-32 105 22 120-32 115 30 100-24 95 26 120-34 105 28 80-25v121H0z" fill="#65434f"/>
+<path d="M0 293h1200v57H0z" fill="#382936"/>
+<path d="M810 305h245m-190 12h140m-174 13h210" stroke="#e7b28d" opacity=".55" fill="none"/>
+</svg><div class="cover"><div class="eyebrow">A private collection</div>
+<h1>Our Little Memories</h1><p class="sub">A story we keep adding to.</p></div></header><main><section class="panel"><div class="eyebrow gold">Editor local</div>
+<h2>Crear álbum</h2><p class="muted">Las fotos se procesan en este dispositivo. Esta página no envía las fotos a ningún servidor. No cierres la página antes de generar el archivo cifrado.</p>
+<label for="title">Título</label><input id="title" value="Our Little Memories" maxlength="100">
+<label for="dedication">Dedicatoria</label><input id="dedication" value="A little collection for you" maxlength="150">
+<label for="letter">Carta</label><textarea id="letter" maxlength="20000">Dear [Name],
+
+Thank you for the moments we have shared, the conversations, the laughter, and the little things that make our time together special.
+
+With love,
+[Your name]</textarea>
+<label for="files">Seleccionar fotos</label><input type="file" id="files" accept="image/*" multiple>
+<p class="muted">Hasta 30 fotos. Se convierten a JPEG de hasta 1600 píxeles por lado. Algunos formatos pueden no ser compatibles.</p>
+<div id="items"></div>
+<label for="password">Contraseña del álbum</label><input id="password" type="password" autocomplete="new-password" minlength="12">
+<label for="confirm">Confirmar contraseña</label><input id="confirm" type="password" autocomplete="new-password" minlength="12">
+<p class="muted">Usa una frase larga y única. No hay recuperación de contraseña.</p>
+<button class="btn primary" id="save">Descargar album.enc cifrado</button><p class="status" id="status" role="status"></p></section><footer>Our Little Memories</footer></main>
+<script>const AlbumCrypto = (() => {
+  const enc = new TextEncoder();
+  const ITER = 600000;
+  const MAX = 60 * 1024 * 1024;
+  function b64(bytes) {
+    let out = '';
+    for (let i = 0; i < bytes.length; i += 16384)
+      out += String.fromCharCode(...bytes.subarray(i, i + 16384));
+    return btoa(out);
+  }
+  function un64(s) {
+    const bin = atob(s);
+    return Uint8Array.from(bin, c => c.charCodeAt(0));
+  }
+  function check() {
+    if (!globalThis.crypto || !crypto.subtle)
+      throw Error('Se requiere HTTPS y un navegador compatible con Web Crypto.');
+  }
+  async function key(password, salt) {
+    check();
+    const raw = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:ITER},
+      raw, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  }
+  async function seal(data, password) {
+    check();
+    if (password.length < 12) throw Error('Usa una contraseña de al menos 12 caracteres.');
+    const plain = enc.encode(JSON.stringify(data));
+    if (plain.byteLength > MAX) throw Error('El álbum es demasiado grande. Reduce las fotos.');
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const k = await key(password, salt);
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:enc.encode('album-v1')}, k, plain);
+    return JSON.stringify({v:1, salt:b64(salt), iv:b64(iv), ciphertext:b64(new Uint8Array(cipher))});
+  }
+  async function open(raw, password) {
+    check();
+    if (raw.length > MAX * 1.4 + 4096) throw Error('Archivo demasiado grande.');
+    let obj;
+    try { obj = JSON.parse(raw); } catch { throw Error('Archivo de álbum no válido.'); }
+    if (obj.v !== 1 || typeof obj.salt !== 'string' || typeof obj.iv !== 'string' ||
+        typeof obj.ciphertext !== 'string') throw Error('Formato de álbum no compatible.');
+    const salt = un64(obj.salt), iv = un64(obj.iv), cipher = un64(obj.ciphertext);
+    if (salt.length !== 16 || iv.length !== 12 || cipher.length < 16 || cipher.length > MAX + 16)
+      throw Error('Archivo de álbum no válido.');
+    const k = await key(password, salt);
+    let plain;
+    try {
+      plain = await crypto.subtle.decrypt({name:'AES-GCM', iv, additionalData:enc.encode('album-v1')}, k, cipher);
+    } catch { throw Error('Contraseña incorrecta o archivo dañado.'); }
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  return {seal, open};
+})();
+
+const $ = id => document.getElementById(id);
+let photos = [];
+let busy = false;
+function list() {
+  const box = $('items'); box.replaceChildren();
+  photos.forEach((p, i) => {
+    const row = document.createElement('div'); row.className = 'item';
+    const img = document.createElement('img'); img.src = p.src; img.alt = 'Foto ' + (i+1); row.append(img);
+    for (const [field, label] of [['title','Título'],['note','Fecha o descripción']]) {
+      const l = document.createElement('label'); l.textContent = label;
+      const input = document.createElement('input'); input.value = p[field]; input.maxLength = 300;
+      input.oninput = () => p[field] = input.value; l.append(input); row.append(l);
+    }
+    const remove = document.createElement('button'); remove.className = 'btn'; remove.textContent = 'Eliminar';
+    remove.onclick = () => {photos.splice(i,1); list()}; row.append(remove); box.append(row);
+  });
+}
+function image(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const scale = Math.min(1, 1600 / Math.max(im.width, im.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width*scale)); c.height = Math.max(1, Math.round(im.height*scale));
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(im,0,0,c.width,c.height); resolve(c.toDataURL('image/jpeg',0.83));
+      } catch (e) {reject(e)} finally {URL.revokeObjectURL(url)}
+    };
+    im.onerror = () => {URL.revokeObjectURL(url); reject(Error('Formato no compatible'))};
+    im.src = url;
+  });
+}
+$('files').onchange = async () => {
+  const files = Array.from($('files').files);
+  if (photos.length + files.length > 30) {
+    $('status').textContent = 'Máximo 30 fotos por álbum.'; $('files').value = ''; return;
+  }
+  busy = true; $('save').disabled = true; $('files').disabled = true;
+  let failed = 0;
+  for (const f of files) {
+    try {photos.push({src:await image(f),title:'Memory '+(photos.length+1),note:''})}
+    catch {failed++}
+  }
+  busy = false; $('save').disabled = false; $('files').disabled = false; $('files').value = '';
+  list(); $('status').textContent = photos.length + ' fotos en el álbum.' + (failed ? ' No se pudieron abrir '+failed+'.' : '');
+};
+$('save').onclick = async () => {
+  if (busy) return;
+  const pw = $('password').value;
+  if (pw !== $('confirm').value) {$('status').textContent = 'Las contraseñas no coinciden.'; return}
+  if (!photos.length) {$('status').textContent = 'Agrega al menos una foto.'; return}
+  busy = true; $('save').disabled = true; $('files').disabled = true;
+  $('status').textContent = 'Cifrando en este dispositivo…';
+  try {
+    const data = {title:$('title').value || 'Our Little Memories', dedication:$('dedication').value,
+      letter:$('letter').value, photos};
+    const encrypted = await AlbumCrypto.seal(data, pw);
+    const url = URL.createObjectURL(new Blob([encrypted], {type:'application/octet-stream'}));
+    const a = document.createElement('a'); a.href = url; a.download = 'album.enc';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    $('password').value = ''; $('confirm').value = '';
+    $('status').textContent = 'Archivo cifrado preparado. Guarda album.enc en Archivos y súbelo a Drive.';
+  } catch (e) {$('status').textContent = e.message}
+  finally {busy = false; $('save').disabled = false; $('files').disabled = false}
+};
+</script></body></html>
